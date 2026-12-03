@@ -1,188 +1,151 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+@php
+    $settingActive = request()->routeIs('units.*', 'positions.*');
+@endphp
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex sm:items-center">
-                    <x-nav-link :href="route('dashboard')"
-                        :active="request()->routeIs('dashboard')">
-                        Dashboard
-                    </x-nav-link>
+<!-- Backdrop Mobile -->
+<div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
 
-                    <x-nav-link :href="route('employees.index')"
-                        :active="request()->routeIs('employees.*')">
-                        Data Pegawai
-                    </x-nav-link>
-
-                    <x-nav-link :href="\Illuminate\Support\Facades\Route::has('documents.index') ? route('documents.index') : url('/documents')"
-                        :active="request()->routeIs('documents.*')">
-                        Dokumen
-                    </x-nav-link>
-
-                    <x-nav-link :href="route('monitoring.str-sip')"
-                                :active="request()->routeIs('monitoring.str-sip')">
-                        Monitoring STR/SIP
-                    </x-nav-link>
-
-                    <x-nav-link :href="\Illuminate\Support\Facades\Route::has('reports.index') ? route('reports.index') : (\Illuminate\Support\Facades\Route::has('laporan.index') ? route('laporan.index') : '#')"
-                        :active="request()->routeIs('reports.*', 'laporan.*')">
-                        Laporan
-                    </x-nav-link>
-
-                    <!-- Setting Dropdown (Unit & Posisi) -->
-                    <div class="inline-flex items-center">
-                        <x-dropdown align="left" width="48">
-                            <x-slot name="trigger">
-                                <button type="button"
-                                    class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium leading-5 transition duration-150 ease-in-out focus:outline-none {{ request()->routeIs('units.*') || request()->routeIs('positions.*') ? 'border-indigo-400 text-gray-900 focus:border-indigo-700' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 focus:text-gray-700 focus:border-gray-300' }}">
-                                    <div>Setting</div>
-                                    <div class="ms-1">
-                                        <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                        </svg>
-                                    </div>
-                                </button>
-                            </x-slot>
-
-                            <x-slot name="content">
-                                <x-dropdown-link :href="route('units.index')"
-                                    :active="request()->routeIs('units.*')">
-                                    Unit
-                                </x-dropdown-link>
-
-                                <x-dropdown-link :href="route('positions.index')"
-                                    :active="request()->routeIs('positions.*')">
-                                    Posisi
-                                </x-dropdown-link>
-                            </x-slot>
-                        </x-dropdown>
+<!-- SIDEBAR KIRI (Gaya Portal IHC) -->
+<aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+    <!-- Brand Header + Search Menu -->
+    <div class="px-4 pt-4 pb-3 border-b border-slate-100">
+        <div class="flex items-center justify-between">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 min-w-0">
+                <x-application-logo class="block h-8 w-auto fill-current text-emerald-700 shrink-0" />
+                <div class="leading-tight min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-bold text-slate-900 text-sm tracking-tight truncate">e-File RSPB</span>
+                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-100 shrink-0">IHC</span>
                     </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5 truncate">Portal Kepegawaian</p>
                 </div>
-            </div>
+            </a>
+            <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button type="button" class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
-
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button type="button" @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
+        <!-- Search Menu -->
+        <div class="mt-3 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+            </svg>
+            <input
+                id="sidebar-search"
+                type="text"
+                placeholder="Search menu..."
+                oninput="filterSidebarMenu(this.value)"
+                class="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition"
+            >
         </div>
     </div>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')"
-                :active="request()->routeIs('dashboard')">
-                Dashboard
-            </x-responsive-nav-link>
+    <!-- Navigasi Utama -->
+    <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-1 text-[13px]">
+        <a href="{{ route('dashboard') }}" data-menu-item
+           class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('dashboard') ? 'bg-sky-50 text-sky-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('dashboard') ? 'text-sky-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+            <span>Dashboard</span>
+        </a>
 
-            <x-responsive-nav-link :href="route('employees.index')"
-                :active="request()->routeIs('employees.*')">
-                Data Pegawai
-            </x-responsive-nav-link>
+        <a href="{{ route('employees.index') }}" data-menu-item
+           class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('employees.*') ? 'bg-sky-50 text-sky-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('employees.*') ? 'text-sky-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>Data Pegawai</span>
+        </a>
 
-            <x-responsive-nav-link :href="\Illuminate\Support\Facades\Route::has('documents.index') ? route('documents.index') : url('/documents')"
-                :active="request()->routeIs('documents.*')">
-                Dokumen
-            </x-responsive-nav-link>
+        <a href="{{ route('documents.index') }}" data-menu-item
+           class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('documents.*') ? 'bg-sky-50 text-sky-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('documents.*') ? 'text-sky-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span>Dokumen</span>
+        </a>
 
-            <x-responsive-nav-link :href="\Illuminate\Support\Facades\Route::has('monitoring.index') ? route('monitoring.index') : (\Illuminate\Support\Facades\Route::has('str-sip.index') ? route('str-sip.index') : '#')"
-                :active="request()->routeIs('monitoring.*', 'str-sip.*')">
-                Monitoring STR/SIP
-            </x-responsive-nav-link>
+        <a href="{{ route('monitoring.str-sip') }}" data-menu-item
+           class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('monitoring.str-sip') ? 'bg-sky-50 text-sky-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('monitoring.str-sip') ? 'text-sky-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            <span>Monitoring STR/SIP</span>
+        </a>
 
-            <x-responsive-nav-link :href="\Illuminate\Support\Facades\Route::has('reports.index') ? route('reports.index') : (\Illuminate\Support\Facades\Route::has('laporan.index') ? route('laporan.index') : '#')"
-                :active="request()->routeIs('reports.*', 'laporan.*')">
-                Laporan
-            </x-responsive-nav-link>
+        @if (\Illuminate\Support\Facades\Route::has('reports.index'))
+            <a href="{{ route('reports.index') }}" data-menu-item
+               class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('reports.*') ? 'bg-sky-50 text-sky-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('reports.*') ? 'text-sky-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span>Laporan</span>
+            </a>
+        @endif
 
-            <div class="pt-2 pb-1 border-t border-gray-200">
-                <div class="px-4 text-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Setting
-                </div>
-                <div class="mt-1 space-y-1">
-                    <x-responsive-nav-link :href="route('units.index')"
-                        :active="request()->routeIs('units.*')">
-                        Unit
-                    </x-responsive-nav-link>
+        <!-- Setting Accordion (Unit & Posisi) -->
+        <div data-menu-group class="pt-1">
+            <button type="button" onclick="toggleSubmenu('submenu-setting', this)"
+                    class="w-full flex items-center justify-between px-3 py-2 rounded-lg font-medium transition {{ $settingActive ? 'bg-sky-50/70 text-sky-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 {{ $settingActive ? 'text-sky-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>Setting</span>
+                </span>
+                <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-150 {{ $settingActive ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
 
-                    <x-responsive-nav-link :href="route('positions.index')"
-                        :active="request()->routeIs('positions.*')">
-                        Posisi
-                    </x-responsive-nav-link>
-                </div>
+            <div id="submenu-setting" class="mt-1 pl-7 space-y-1 {{ $settingActive ? '' : 'hidden' }}">
+                <a href="{{ route('units.index') }}" data-menu-item
+                   class="block px-3 py-1.5 rounded-md text-xs {{ request()->routeIs('units.*') ? 'bg-sky-50 text-sky-700 font-medium' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                    Unit
+                </a>
+                <a href="{{ route('positions.index') }}" data-menu-item
+                   class="block px-3 py-1.5 rounded-md text-xs {{ request()->routeIs('positions.*') ? 'bg-sky-50 text-sky-700 font-medium' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                    Posisi
+                </a>
             </div>
         </div>
+    </nav>
 
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
+    <!-- Profil User di Kiri Bawah -->
+    @auth
+    <div class="p-3 border-t border-slate-200 bg-slate-50/70">
+        <div class="relative">
+            <button type="button" onclick="toggleUserMenu()" class="w-full flex items-center justify-between p-2 rounded-lg hover:bg-white transition text-left">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-slate-800 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                        {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-slate-800 truncate">{{ Auth::user()->name }}</p>
+                        <p class="text-[11px] text-slate-500 truncate">{{ Auth::user()->email }}</p>
+                    </div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+                </svg>
+            </button>
 
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
+            <div id="user-menu-popover" class="hidden absolute bottom-full left-0 right-0 mb-1.5 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50">
+                <a href="{{ route('profile.edit') }}" class="block px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">
                     {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
+                </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
+                    <button type="submit" class="w-full text-left px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50 font-medium">
                         {{ __('Log Out') }}
-                    </x-responsive-nav-link>
+                    </button>
                 </form>
             </div>
         </div>
     </div>
-</nav>
+    @endauth
+</aside>
